@@ -15,6 +15,11 @@ ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", re.ASCII)
 
 TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?Z")
 
+CERTIFICATE_FIELDS = (
+    "id", "source", "target", "issuer", "input_unit", "output_unit",
+    "min", "max", "scale", "offset", "standard_uncertainty", "from", "until",
+)
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS records (
     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,8 +99,11 @@ def validate(db, kind, row):
         lookup(db, "labs", row["lab"])
         metrology.bounds(row, row["unit"])
     elif kind == "certificates":
-        fields(row, "id", "source", "target", "issuer", "input_unit", "output_unit",
-               "min", "max", "scale", "offset", "standard_uncertainty", "from", "until")
+        optional_relative = {key for key in row if metrology._relative_key_kind(key) is not None}
+        unknown = set(row) - set(CERTIFICATE_FIELDS) - optional_relative
+        missing = [name for name in CERTIFICATE_FIELDS if name not in row]
+        if unknown or missing:
+            raise ValueError("expected fields: " + ", ".join(CERTIFICATE_FIELDS))
         source = lookup(db, "instruments", row["source"])
         target = lookup(db, "instruments", row["target"])
         lookup(db, "labs", row["issuer"])
@@ -109,6 +117,9 @@ def validate(db, kind, row):
             raise ValueError("scale cannot be zero")
         metrology.number(row["offset"])
         metrology.uncertainty(row["standard_uncertainty"], row["output_unit"])
+        # Validates the optional percentage-of-reading term (value and
+        # single-declaration rule); absent means legacy absolute uncertainty.
+        metrology.relative_declaration(row)
         period(row)
     elif kind == "recognitions":
         fields(row, "id", "acceptor", "issuer", "dimension", "from", "until")

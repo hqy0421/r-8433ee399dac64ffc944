@@ -1,0 +1,85 @@
+{
+  "records": [
+    {
+      "resource": "labs",
+      "body": {
+        "id": "met",
+        "name": "Percent Metrology"
+      }
+    },
+    {
+      "resource": "instruments",
+      "body": {
+        "id": "micrometer",
+        "lab": "met",
+        "unit": "mm",
+        "min": "0",
+        "max": "50"
+      }
+    },
+    {
+      "resource": "instruments",
+      "body": {
+        "id": "gauge-block",
+        "lab": "met",
+        "unit": "m",
+        "min": "0",
+        "max": "0.00101"
+      }
+    },
+    {
+      "resource": "certificates",
+      "body": {
+        "id": "C-ABS",
+        "source": "micrometer",
+        "target": "gauge-block",
+        "issuer": "met",
+        "input_unit": "mm",
+        "output_unit": "m",
+        "min": "0",
+        "max": "50",
+        "scale": "1",
+        "offset": "0",
+        "standard_uncertainty": "0.000001",
+        "from": "2026-01-01T00:00:00Z",
+        "until": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": "certificates",
+      "body": {
+        "id": "C-PCT",
+        "source": "micrometer",
+        "target": "gauge-block",
+        "issuer": "met",
+        "input_unit": "mm",
+        "output_unit": "m",
+        "min": "0",
+        "max": "50",
+        "scale": "1",
+        "offset": "0",
+        "standard_uncertainty": "0",
+        "standard_uncertainty_percent": "1.1",
+        "from": "2026-01-01T00:00:00Z",
+        "until": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": "readings",
+      "body": {
+        "id": "read-1",
+        "instrument": "micrometer",
+        "unit": "mm",
+        "value": "1",
+        "standard_uncertainty": "0",
+        "observed_at": "2026-06-01T08:00:00Z"
+      }
+    }
+  ],
+  "query": {
+    "reading": "read-1",
+    "target": "gauge-block",
+    "acceptor": "met",
+    "at": "2026-06-02T00:00:00Z"
+  }
+}
